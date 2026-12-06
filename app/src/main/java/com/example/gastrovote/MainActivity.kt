@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
             GastroVoteTheme {
                 PantallaInicio(
                     viewModel = viewModel,
-                    onVerRuta = {},
+                    onVerRuta = {startActivity(Intent(this, RutaActivity::class.java))},
                     onAjustes = {}
                 )
             }
