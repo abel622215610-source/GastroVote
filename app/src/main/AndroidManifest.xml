@@ -41,9 +41,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity  android:name=".RutaActivity" android:exported="false"/>
+        <activity android:name=".DetalleBarActivity" android:exported="false" />
         <activity
-            android:name=".RutaActivity"
-            android:exported="false"/>
+            android:name=".ResenaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

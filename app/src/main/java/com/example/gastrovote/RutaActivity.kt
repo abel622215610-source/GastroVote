@@ -41,7 +41,6 @@ class RutaActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState())
                             .padding(vertical = 8.dp)
                     ) {
-                        // Las filas se generan por código a partir del catálogo
                         viewModel.bares.forEachIndexed { posicion, bar ->
                             FilaBarComponent(
                                 bar = bar,
@@ -63,6 +62,8 @@ class RutaActivity : ComponentActivity() {
 
     // Intent explícito con la posición del bar como extra
     private fun abrirFicha(posicion: Int) {
-        Toast.makeText(this, "Bar número $posicion", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, DetalleBarActivity::class.java)
+        intent.putExtra(Claves.EXTRA_POSICION_BAR, posicion)
+        startActivity(intent)
     }
 }
