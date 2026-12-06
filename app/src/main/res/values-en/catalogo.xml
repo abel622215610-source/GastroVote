@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Direcciones, teléfonos y webs son datos de ejemplo -->
+    <string-array name="catalogo_precios" translatable="false">
+        <item>2.50</item>
+        <item>1.80</item>
+        <item>3.00</item>
+        <item>2.50</item>
+        <item>2.20</item>
+        <item>4.50</item>
+        <item>2.80</item>
+        <item>2.00</item>
+    </string-array>
+    <string-array name="catalogo_puntuaciones" translatable="false">
+        <item>4.0</item>
+        <item>4.5</item>
+        <item>4.2</item>
+        <item>3.8</item>
+        <item>4.6</item>
+        <item>4.9</item>
+        <item>4.1</item>
+        <item>4.7</item>
+    </string-array>
+    <string-array name="catalogo_direcciones" translatable="false">
+        <item>Plaza de las Flores 1, Murcia</item>
+        <item>Calle Trapería 10, Murcia</item>
+        <item>Calle Platería 15, Murcia</item>
+        <item>Plaza de Santa Catalina 3, Murcia</item>
+        <item>Gran Vía Escultor Salzillo 8, Murcia</item>
+        <item>Calle San Lorenzo 5, Murcia</item>
+        <item>Plaza de San Juan 2, Murcia</item>
+        <item>Avenida de la Libertad 6, Murcia</item>
+    </string-array>
+    <string-array name="catalogo_telefonos" translatable="false">
+        <item>968 000 001</item>
+        <item>968 000 002</item>
+        <item>968 000 003</item>
+        <item>968 000 004</item>
+        <item>968 000 005</item>
+        <item>968 000 006</item>
+        <item>968 000 007</item>
+        <item>968 000 008</item>
+    </string-array>
+    <string-array name="catalogo_webs" translatable="false">
+        <item>https://www.example.com/marinera</item>
+        <item>https://www.example.com/rinconcito</item>
+        <item>https://www.example.com/murciano</item>
+        <item>https://www.example.com/tapadaki</item>
+        <item>https://www.example.com/central</item>
+        <item>https://www.example.com/elsabor</item>
+        <item>https://www.example.com/bodeguita</item>
+        <item>https://www.example.com/ultimotrago</item>
+    </string-array>
+</resources>

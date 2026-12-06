@@ -35,6 +35,63 @@
     <string name="toast_favorito_anadido">Added to favorites</string>
     <string name="toast_favorito_quitado">Removed from favorites</string>
 
+    <!-- Entrega 2 -->
+    <string name="e2_nombre_autor">YOUR FULL NAME</string>
+    <string name="e2_tamano_tapa">Tapa</string>
+    <string name="e2_tamano_media">Half</string>
+    <string name="e2_tamano_racion">Full portion</string>
+    <string name="e2_atras">Back</string>
+    <string name="e2_banner">GastroVote banner</string>
+    <string name="e2_favorito">Favorite</string>
+    <string name="e2_reseniado">Reviewed</string>
+    <string name="e2_menu">More options</string>
+    <string name="e2_ajustes">Settings</string>
+    <string name="e2_acerca_de">About</string>
+    <string name="e2_compartir_gastrovote">Share GastroVote</string>
+    <string name="e2_compartir_app">Discover the tapas route with GastroVote</string>
+    <string name="e2_compartir_tapa">I\'m trying the %1$s at %2$s on the tapas route with GastroVote</string>
+    <string name="e2_compartir_con">Share with</string>
+    <string name="e2_sin_app">No app can handle this</string>
+    <string name="e2_saludo">Hello, %1$s!</string>
+    <string name="e2_saludo_sin_nombre">Hello!</string>
+    <string name="e2_ver_ruta">View the route</string>
+    <string name="e2_titulo_la_ruta">The route</string>
+    <string name="e2_version">Version %1$s</string>
+    <string name="e2_autor">Author: %1$s</string>
+    <string name="e2_cerrar">Close</string>
+    <string name="e2_conexion_wifi">Connected via Wi-Fi</string>
+    <string name="e2_conexion_datos">Connected via mobile data</string>
+    <string name="e2_conexion_otra">Connected to the Internet</string>
+    <string name="e2_sin_conexion">No connection: the bar\'s website won\'t be available</string>
+    <string name="e2_precio">%1$.2f €</string>
+    <string name="e2_btn_llamar">Call</string>
+    <string name="e2_btn_web">Website</string>
+    <string name="e2_btn_como_llegar">Directions</string>
+    <string name="e2_btn_compartir">Share</string>
+    <string name="e2_sin_resena">You haven\'t reviewed this bar yet</string>
+    <string name="e2_escribir_resena">Write review</string>
+    <string name="e2_titulo_nueva_resena">New review</string>
+    <string name="e2_puntuacion">Rating</string>
+    <string name="e2_estrella">Star %1$d</string>
+    <string name="e2_resumen_puntuacion">%1$s · %2$d/5 (%3$s)</string>
+    <string name="e2_resumen_calidad">Value for money: %1$d/10 · I like it: %2$s</string>
+    <string name="e2_resumen_precio_base">Base price: %1$.2f €</string>
+    <string name="e2_resumen_descuento">Student discount: -%1$.2f €</string>
+    <string name="e2_resumen_precio_final">Final price: %1$.2f €</string>
+    <string name="e2_resumen_comentario">Comment: %1$s</string>
+    <string name="e2_sin_comentarios">No comments</string>
+    <string name="e2_si">Yes</string>
+    <string name="e2_no">No</string>
+    <string name="e2_descartar_titulo">Discard the review?</string>
+    <string name="e2_descartar_mensaje">Changes you haven\'t published will be lost.</string>
+    <string name="e2_descartar_si">Discard</string>
+    <string name="e2_nombre_usuario">Your name</string>
+    <string name="e2_activar_notificaciones">Enable notifications</string>
+    <string name="e2_permiso_denegado">Notifications can\'t be shown without permission</string>
+    <string name="e2_canal_nombre">Reviews and route</string>
+    <string name="e2_notif_resena">Review published! You\'ve done %1$d of %2$d bars</string>
+    <string name="e2_notif_ruta">Route completed!</string>
+
     <!-- Catálogo de Bares y Tapas -->
     <string-array name="array_nombres_bares" translatable="false">
         <item>Taberna La Marinera</item>

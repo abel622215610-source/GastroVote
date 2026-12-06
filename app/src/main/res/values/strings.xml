@@ -34,6 +34,63 @@
     <string name="toast_favorito_anadido">Añadido a favoritos</string>
     <string name="toast_favorito_quitado">Quitado de favoritos</string>
 
+    <!-- Entrega 2 -->
+    <string name="e2_nombre_autor">TU NOMBRE Y APELLIDOS</string>
+    <string name="e2_tamano_tapa">Tapa</string>
+    <string name="e2_tamano_media">Media</string>
+    <string name="e2_tamano_racion">Ración</string>
+    <string name="e2_atras">Atrás</string>
+    <string name="e2_banner">Banner GastroVote</string>
+    <string name="e2_favorito">Favorito</string>
+    <string name="e2_reseniado">Reseñado</string>
+    <string name="e2_menu">Más opciones</string>
+    <string name="e2_ajustes">Ajustes</string>
+    <string name="e2_acerca_de">Acerca de</string>
+    <string name="e2_compartir_gastrovote">Compartir GastroVote</string>
+    <string name="e2_compartir_app">Descubre la ruta de la tapa con GastroVote</string>
+    <string name="e2_compartir_tapa">Estoy probando la %1$s de %2$s en la ruta de la tapa con GastroVote</string>
+    <string name="e2_compartir_con">Compartir con</string>
+    <string name="e2_sin_app">No hay ninguna app que pueda hacer esto</string>
+    <string name="e2_saludo">¡Hola, %1$s!</string>
+    <string name="e2_saludo_sin_nombre">¡Hola!</string>
+    <string name="e2_ver_ruta">Ver la ruta</string>
+    <string name="e2_titulo_la_ruta">La ruta</string>
+    <string name="e2_version">Versión %1$s</string>
+    <string name="e2_autor">Autor: %1$s</string>
+    <string name="e2_cerrar">Cerrar</string>
+    <string name="e2_conexion_wifi">Conectado por Wi-Fi</string>
+    <string name="e2_conexion_datos">Conectado por datos móviles</string>
+    <string name="e2_conexion_otra">Conectado a Internet</string>
+    <string name="e2_sin_conexion">Sin conexión: la web del bar no estará disponible</string>
+    <string name="e2_precio">%1$.2f €</string>
+    <string name="e2_btn_llamar">Llamar</string>
+    <string name="e2_btn_web">Web</string>
+    <string name="e2_btn_como_llegar">Cómo llegar</string>
+    <string name="e2_btn_compartir">Compartir</string>
+    <string name="e2_sin_resena">Todavía no has reseñado este bar</string>
+    <string name="e2_escribir_resena">Escribir reseña</string>
+    <string name="e2_titulo_nueva_resena">Nueva reseña</string>
+    <string name="e2_puntuacion">Puntuación</string>
+    <string name="e2_estrella">Estrella %1$d</string>
+    <string name="e2_resumen_puntuacion">%1$s · %2$d/5 (%3$s)</string>
+    <string name="e2_resumen_calidad">Calidad-precio: %1$d/10 · Me gusta: %2$s</string>
+    <string name="e2_resumen_precio_base">Precio base: %1$.2f €</string>
+    <string name="e2_resumen_descuento">Descuento estudiante: -%1$.2f €</string>
+    <string name="e2_resumen_precio_final">Precio final: %1$.2f €</string>
+    <string name="e2_resumen_comentario">Comentario: %1$s</string>
+    <string name="e2_sin_comentarios">Sin comentarios</string>
+    <string name="e2_si">Sí</string>
+    <string name="e2_no">No</string>
+    <string name="e2_descartar_titulo">¿Descartar la reseña?</string>
+    <string name="e2_descartar_mensaje">Se perderán los cambios que no has publicado.</string>
+    <string name="e2_descartar_si">Descartar</string>
+    <string name="e2_nombre_usuario">Tu nombre</string>
+    <string name="e2_activar_notificaciones">Activar notificaciones</string>
+    <string name="e2_permiso_denegado">Sin permiso no se pueden mostrar notificaciones</string>
+    <string name="e2_canal_nombre">Reseñas y ruta</string>
+    <string name="e2_notif_resena">¡Reseña publicada! Llevas %1$d de %2$d bares</string>
+    <string name="e2_notif_ruta">¡Ruta completada!</string>
+
     <!-- Catálogo de Bares y Tapas  -->
     <string-array name="array_nombres_bares">
         <item>Taberna La Marinera</item>
