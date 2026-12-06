@@ -55,4 +55,14 @@ MainActivity (Inicio) ──▶ RutaActivity ──▶ DetalleBarActivity ──
 | 6 | Notificaciones | Publicar con: activadas y permiso concedido; desactivadas; permiso denegado | Aparece la notificación; no aparece; no aparece y la app no se cierra | Pendiente |
 
 ### Capturas
+### Captura Pantalla de Inicio
+<img src="Captura Inicio.png" alt="Captura Inicio" width="300"/>
 
+### Captura Pantalla de Ruta
+<img src="Captura Ruta.png" alt="Captura Ruta" width="300"/>
+
+### Captura Pantalla de Tapa
+<img src="Captura Tapa.png" alt="Captura Tapa" width="300"/>
+
+### Captura Pantalla de Reseña
+<img src="Captura Reseña.png" alt="Captura Reseña" width="300"/>
