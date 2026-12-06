@@ -19,7 +19,7 @@ A continuación se recogen los resultados de la comprobación de la aplicación 
 
 ---
 
-## Entrega
+## Entrega 1
 
 A continuación se muestran las capturas de pantalla de la aplicación cumpliendo con los requisitos visuales en vertical, modo oscuro e inglés:
 
@@ -31,3 +31,28 @@ A continuación se muestran las capturas de pantalla de la aplicación cumpliend
 
 ### Captura en Inglés
 <img src="GastroVote_Ingles.jpeg" alt="Idioma inglés" width="300"/>
+
+## Entrega 2 
+
+### Diagrama de navegación
+
+```
+MainActivity (Inicio) ──▶ RutaActivity ──▶ DetalleBarActivity ──▶ ResenaActivity
+   │                                          │        ◀── setResult(reseña) ──┘
+   │                                          └─▶ teléfono · navegador · mapas · compartir
+   └─ menú ⋮ ─▶ AjustesActivity · Acerca de (diálogo) · Compartir GastroVote
+```
+
+### Tabla de pruebas
+
+| # | Prueba | Pasos | Resultado esperado | Resultado obtenido |
+|---|--------|-------|--------------------|--------------------|
+| 1 | Recorrido completo | Inicio → Ver la ruta → bar → Escribir reseña → puntuar → Publicar | Vuelve a la ficha con la reseña en «Tu reseña»; ✓ en la ruta y progreso +1 | Pendiente |
+| 2 | Giro de pantalla | Rellenar el formulario a medias y girar | Se conservan todos los campos | Pendiente |
+| 3 | Persistencia | Poner nombre, publicar, marcar ♥, cerrar la app desde recientes y abrirla | Se conservan nombre, progreso, reseña y favoritos | Pendiente |
+| 4 | Intents implícitos (emulador con Google Play) | Pulsar Llamar, Web, Cómo llegar y Compartir | Se abren marcador, navegador, mapas y selector | Pendiente |
+| 5 | Modo avión | Activarlo y abrir inicio y ficha | Aviso «Sin conexión» y botón Web desactivado | Pendiente |
+| 6 | Notificaciones | Publicar con: activadas y permiso concedido; desactivadas; permiso denegado | Aparece la notificación; no aparece; no aparece y la app no se cierra | Pendiente |
+
+### Capturas
+
