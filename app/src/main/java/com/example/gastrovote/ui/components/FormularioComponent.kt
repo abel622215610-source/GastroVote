@@ -1,6 +1,5 @@
 package com.example.gastrovote.ui.components
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -11,94 +10,46 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.R
+import com.example.gastrovote.model.Resena
+import com.example.gastrovote.model.Tamano
 
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FormularioComponent(
-    // Estados recibidos del ViewModel
-    tamanoSeleccionado: String,
-    onTamanoChange: (String) -> Unit,
-    puntuacionEstrellas: Int,
-    onEstrellasChange: (Int) -> Unit,
-    calidadPrecio: Float,
-    onCalidadPrecioChange: (Float) -> Unit,
-    esVegetariana: Boolean,
-    onVegetarianaChange: (Boolean) -> Unit,
-    esSinGluten: Boolean,
-    onSinGlutenChange: (Boolean) -> Unit,
-    esPicante: Boolean,
-    onPicanteChange: (Boolean) -> Unit,
-    meGusta: Boolean,
-    onMeGustaChange: (Boolean) -> Unit,
-    descuentoEstudiante: Boolean,
-    onDescuentoChange: (Boolean) -> Unit,
-    comentario: String,
-    onComentarioChange: (String) -> Unit,
+    resena: Resena,
+    onResenaChange: (Resena) -> Unit,
+    esActualizacion: Boolean,
     onLimpiarClick: () -> Unit,
-    onPublicarClick: () -> Boolean,
-    resumenTexto: String,
-    progresoBares: Int,
-    totalBares: Int,
-    reseniado: Boolean,
-    mostrarDialogoLimpiar: Boolean,
-    onMostrarDialogoChange: (Boolean) -> Unit,
-    onConfirmarLimpiar: () -> Unit,
+    onPublicarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    val context = LocalContext.current
-
-    //Mensajes para los Toast
-    val msgErrorEstrellas = stringResource(R.string.toast_error_estrellas)
-    val msgActualizada = stringResource(R.string.toast_resena_actualizada)
-    val msgPublicada = stringResource(R.string.toast_resena_publicada)
-    val msgLimpio = stringResource(R.string.toast_limpio)
-    val textoProgreso = stringResource(R.string.formato_progreso_ruta, progresoBares, totalBares)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp)
-    ) {
-
-        // TÍTULO SECCIÓN "TU RESEÑA"
-        Text(
-            text = stringResource(R.string.etiqueta_tu_resena),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // TAMAÑO (RadioButtons: Tapa, Media, Ración)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(text = stringResource(R.string.label_tamano), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-
-            listOf("Tapa", "Media", "Ración").forEach { opcion ->
+    Column(modifier = modifier.fillMaxWidth()) {
+        // TAMAÑO (RadioButtons). FlowRow baja de línea si no caben
+        Text(stringResource(R.string.label_tamano), fontWeight = FontWeight.Bold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tamano.values().forEach { opcion ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(
-                        selected = tamanoSeleccionado == opcion,
-                        onClick = { onTamanoChange(opcion) }
+                        selected = resena.tamano == opcion,
+                        onClick = { onResenaChange(resena.copy(tamano = opcion)) }
                     )
-                    Text(text = opcion, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(opcion.etiqueta))
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // PUNTUACIÓN (Estrellas interactivas y texto dinámico)
-        Text(text = "Puntuación", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        // PUNTUACIÓN (estrellas interactivas y texto dinámico)
+        Text(stringResource(R.string.e2_puntuacion), fontWeight = FontWeight.Bold)
+
+        // TAMAÑO (RadioButtons: Tapa, Media, Ración)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -106,31 +57,22 @@ fun FormularioComponent(
         ) {
             Row {
                 repeat(5) { index ->
-                    val estrellaNum = index + 1
+                    val numero = index + 1
                     IconButton(
-                        onClick = { onEstrellasChange(estrellaNum) },
+                        onClick = { onResenaChange(resena.copy(estrellas = numero)) },
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            imageVector = if (estrellaNum <= puntuacionEstrellas) Icons.Default.Star else Icons.Default.StarBorder,
-                            contentDescription = "Estrella $estrellaNum",
-                            tint = Color(0xFFFFC107),
+                            imageVector = if (numero <= resena.estrellas) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = stringResource(R.string.e2_estrella, numero),
+                            tint = AmarilloEstrella,
                             modifier = Modifier.size(28.dp)
                         )
                     }
                 }
             }
-
-            val textoOpinion = when (puntuacionEstrellas) {
-                1 -> stringResource(R.string.op_mejorable)
-                2 -> stringResource(R.string.op_correcta)
-                3 -> stringResource(R.string.op_muy_buena)
-                4, 5 -> stringResource(R.string.op_espectacular)
-                else -> stringResource(R.string.op_sin_puntuar)
-            }
             Text(
-                text = textoOpinion,
-                style = MaterialTheme.typography.bodyMedium,
+                text = stringResource(textoOpinion(resena.estrellas)),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -141,186 +83,94 @@ fun FormularioComponent(
         // CALIDAD-PRECIO (Slider 0 a 10)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = stringResource(R.string.label_calidad_precio), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-            Text(text = "${calidadPrecio.toInt()}/10", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.label_calidad_precio),  fontWeight = FontWeight.Bold)
+            Text("${resena.calidadPrecio.toInt()}/10", fontWeight = FontWeight.Bold)
         }
         Slider(
-            value = calidadPrecio,
-            onValueChange = onCalidadPrecioChange,
+            value = resena.calidadPrecio,
+            onValueChange = { onResenaChange(resena.copy(calidadPrecio = it)) },
             valueRange = 0f..10f,
             steps = 9,
-            colors = SliderDefaults.colors(thumbColor = Color(0xFFb23a1e), activeTrackColor = Color(0xFFb23a1e))
+            colors = SliderDefaults.colors(thumbColor = RojoGastro, activeTrackColor = RojoGastro)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // CHECKBOXES (Alérgenos y tipos)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = esVegetariana, onCheckedChange = onVegetarianaChange)
-                Text(text = stringResource(R.string.label_vegetariana), style = MaterialTheme.typography.bodySmall)
+        // CHECKBOXES
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CasillaComponent(stringResource(R.string.label_vegetariana), resena.esVegetariana) {
+                onResenaChange(resena.copy(esVegetariana = it))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = esSinGluten, onCheckedChange = onSinGlutenChange)
-                Text(text = stringResource(R.string.label_sin_gluten), style = MaterialTheme.typography.bodySmall)
+            CasillaComponent(stringResource(R.string.label_sin_gluten), resena.esSinGluten) {
+                onResenaChange(resena.copy(esSinGluten = it))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = esPicante, onCheckedChange = onPicanteChange)
-                Text(text = stringResource(R.string.label_picante), style = MaterialTheme.typography.bodySmall)
+            CasillaComponent(stringResource(R.string.label_picante), resena.esPicante) {
+                onResenaChange(resena.copy(esPicante = it))
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
         // SWITCH "ME GUSTA"
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = stringResource(R.string.label_me_gusta), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.width(8.dp))
-                Switch(
-                    checked = meGusta,
-                    onCheckedChange = onMeGustaChange,
-                    colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFFb23a1e), checkedTrackColor = Color(0xFFb23a1e).copy(alpha = 0.5f))
-                )
-            }
-            Text(
-                text = if (meGusta) stringResource(R.string.msg_te_gusta_tapa) else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = stringResource(R.string.label_me_gusta), fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(
+                checked = resena.meGusta,
+                onCheckedChange = { onResenaChange(resena.copy(meGusta = it)) },
+                colors = SwitchDefaults.colors(checkedThumbColor = RojoGastro, checkedTrackColor = RojoGastro.copy(alpha = 0.5f))
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // DESCUENTO ESTUDIANTE
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(checked = descuentoEstudiante, onCheckedChange = onDescuentoChange)
-            Text(text = stringResource(R.string.label_descuento), style = MaterialTheme.typography.bodyMedium)
+        if (resena.meGusta) {
+            Text(stringResource(R.string.msg_te_gusta_tapa), color = MaterialTheme.colorScheme.primary)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        // DESCUENTO ESTUDIANTE
+        CasillaComponent(stringResource(R.string.label_descuento), resena.descuentoEstudiante) {
+            onResenaChange(resena.copy(descuentoEstudiante = it))
+        }
 
         // CAMPO DE TEXTO (COMENTARIO TAPA)
         OutlinedTextField(
-            value = comentario,
-            onValueChange = onComentarioChange,
+            value = resena.comentario,
+            onValueChange = { onResenaChange(resena.copy(comentario = it)) },
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.hint_comentario)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
         )
 
+        Spacer(modifier = Modifier.height(8.dp))
+
         // BOTONES: LIMPIAR / PUBLICAR RESEÑA
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
-                onClick = { onMostrarDialogoChange(true) },
+                onClick = onLimpiarClick,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFd8cbe8))
+                colors = ButtonDefaults.buttonColors(containerColor = LilaGastro)
             ) {
                 Text(text = stringResource(R.string.btn_limpiar), color = Color.Black)
             }
 
             Button(
-                onClick = {if (puntuacionEstrellas == 0) {
-                    Toast.makeText(context, msgErrorEstrellas, Toast.LENGTH_SHORT).show()
-                } else {
-                    val publicado = onPublicarClick()
-                    if(publicado){
-                        val mensaje = if (reseniado) msgActualizada else msgPublicada
-                        Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
-                    }
-                }},
+                onClick = onPublicarClick,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFb23a1e))
+                colors = ButtonDefaults.buttonColors(containerColor = RojoGastro)
             ) {
-                Text(text = if (reseniado) stringResource(R.string.btn_actualizar) else stringResource(R.string.btn_publicar),
-                    color = Color.White)
+                Text(
+                    text = stringResource(if (esActualizacion) R.string.btn_actualizar else R.string.btn_publicar),
+                    color = Color.White
+                )
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // TARJETA DE RESULTADOS
-        if (resumenTexto.isNotBlank()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = resumenTexto,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        // BARRA DE PROGRESO DE LA RUTA
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = textoProgreso,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        LinearProgressIndicator(
-            progress = { if (totalBares > 0) progresoBares.toFloat() / totalBares.toFloat() else 0f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp),
-            color = Color(0xFFb23a1e),
-            trackColor = Color.LightGray
-        )
-        Spacer(modifier = Modifier.height(40.dp))
-
-        if (mostrarDialogoLimpiar) {
-            AlertDialog(
-                onDismissRequest = { onMostrarDialogoChange(false) },
-                title = { Text(text = stringResource(R.string.dialogo_titulo)) },
-                text = { Text(text = stringResource(R.string.dialogo_mensaje)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            onConfirmarLimpiar()
-                            Toast.makeText(context, msgLimpio, Toast.LENGTH_SHORT).show()
-                        }
-                    ) {
-                        Text(text = stringResource(R.string.dialogo_btn_si), color = Color(0xFFb23a1e))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { onMostrarDialogoChange(false) }
-                    ) {
-                        Text(text = stringResource(R.string.dialogo_btn_cancelar))
-                    }
-                }
-            )
-        }
+@Composable
+private fun CasillaComponent(texto: String, marcada: Boolean, onCambio: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = marcada, onCheckedChange = onCambio)
+        Text(texto, style = MaterialTheme.typography.bodyMedium)
     }
 }

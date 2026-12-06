@@ -1,159 +1,82 @@
 package com.example.gastrovote.ui.components
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.R
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.example.gastrovote.model.Bar
+import kotlin.math.roundToInt
 
-// CABECERA DE LA APP
+// Banner del inicio
 @Composable
-fun CabeceraComponent(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.banner_tapas),
-                contentDescription = "Banner GastroVote",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp)
-        ) {
-            Text(
-                text = "GastroVote",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = stringResource(R.string.titulo_ruta),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-    }
+fun CabeceraComponent(modifier: Modifier = Modifier) {
+   Image(
+       painter = painterResource(id = R.drawable.banner_tapas),
+       contentDescription = stringResource(R.string.e2_banner),
+       modifier = modifier.fillMaxWidth().height(140.dp),
+       contentScale = ContentScale.Crop
+   )
 }
 
-// ELIGE EL BAR (SELECTOR CIRCULAR)
+// FILA DE LA PANTALLA "LA RUTA"
 @Composable
-fun SelectorBarComponent(
-    nombreBarActual: String,
-    indiceActual: Int,
-    totalBares: Int,
-    onAnteriorClick: () -> Unit,
-    onSiguienteClick: () -> Unit,
-    modifier: Modifier = Modifier
+fun FilaBarComponent(
+    bar: Bar,
+    esFavorito: Boolean,
+    reseniado: Boolean,
+    onClick: () -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        Text(
-            text = stringResource(R.string.etiqueta_elige_bar),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Botón Bar Anterior
-            FilledTonalIconButton(onClick = onAnteriorClick) {
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowLeft,
-                    contentDescription = "Bar anterior"
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(bar.nombreBar, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(bar.nombreTapa, style = MaterialTheme.typography.bodySmall)
             }
-
-            // Nombre del bar y posición ("Bar 1 de 8")
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = nombreBarActual,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.formato_posicion_bar, indiceActual + 1, totalBares),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (esFavorito) {
+                Icon(Icons.Default.Favorite, stringResource(R.string.e2_favorito), tint = RojoGastro)
             }
-
-            // Botón Bar Siguiente
-            FilledTonalIconButton(onClick = onSiguienteClick) {
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = "Bar siguiente"
-                )
+            if (reseniado) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(Icons.Default.Check, stringResource(R.string.e2_reseniado), tint = RojoGastro)
             }
         }
     }
 }
-
 // FICHA DEL BAR (TARJETA)
 @Composable
 fun FichaBarComponent(
     bar: Bar,
+    esFavorito: Boolean,
     onFavoritoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    val context = LocalContext.current
-    val msgAnadido = stringResource(R.string.toast_favorito_anadido)
-    val msgQuitado = stringResource(R.string.toast_favorito_quitado)
-
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        )
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
             // Fila superior: Nombre de la Tapa y Botón de Favorito
             Row(
@@ -165,24 +88,19 @@ fun FichaBarComponent(
                     text = bar.nombreTapa,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
                 )
 
                 // Botón de favorito
-                IconButton(onClick = {
-                    onFavoritoClick()
-                    val mensaje = if (bar.esFavorito) msgAnadido else msgQuitado
-                    Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
-                }) {
+                IconButton(onClick = onFavoritoClick) {
                     Icon(
-                        imageVector = if (bar.esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Marcar como favorita",
-                        tint = if (bar.esFavorito) Color(0xFFb23a1e) else MaterialTheme.colorScheme.onSurfaceVariant
+                        imageVector = if (esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = stringResource(R.string.e2_favorito),
+                        tint = if (esFavorito) RojoGastro else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(4.dp))
 
             // Descripción de la tapa
             Text(
@@ -200,23 +118,53 @@ fun FichaBarComponent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${bar.precioBase} €",
+                    text = stringResource(R.string.e2_precio, bar.precioBase),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row {val estrellas = bar.puntuacionMedia.roundToInt()
                     repeat(5) { index ->
                         Icon(
-                            imageVector = if (index < bar.puntuacionMedia) Icons.Default.Star else Icons.Default.StarBorder,
+                            imageVector = if (index < estrellas) Icons.Default.Star else Icons.Default.StarBorder,
                             contentDescription = null,
-                            tint = Color(0xFFFFC107),
+                            tint = AmarilloEstrella,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+// Los cuatro intents implicitos
+@Composable
+fun BotonesAccionComponent(
+    webDisponible: Boolean,
+    onLlamar: () -> Unit,
+    onWeb: () -> Unit,
+    onComoLlegar: () -> Unit,
+    onCompartir: () -> Unit
+) {
+    val colores = ButtonDefaults.buttonColors(
+        containerColor = LilaGastro,
+        contentColor = androidx.compose.ui.graphics.Color.Black
+    )
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onLlamar, colors = colores, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.e2_btn_llamar))
+            }
+            Button(onClick = onWeb, enabled = webDisponible, colors = colores, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.e2_btn_web))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onComoLlegar, colors = colores, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.e2_btn_como_llegar))
+            }
+            Button(onClick = onCompartir, colors = colores, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.e2_btn_compartir))
             }
         }
     }
