@@ -36,7 +36,7 @@
     <string name="toast_favorito_quitado">Removed from favorites</string>
 
     <!-- Entrega 2 -->
-    <string name="e2_nombre_autor">YOUR FULL NAME</string>
+    <string name="e2_nombre_autor">Abel Jaén Mora</string>
     <string name="e2_tamano_tapa">Tapa</string>
     <string name="e2_tamano_media">Half</string>
     <string name="e2_tamano_racion">Full portion</string>

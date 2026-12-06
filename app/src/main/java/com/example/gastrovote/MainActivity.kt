@@ -1,27 +1,33 @@
 package com.example.gastrovote
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.ui.components.*
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.ui.viewmodel.GastroViewModel
+import com.example.gastrovote.util.IntentsExternos
+import com.example.gastrovote.util.Notificaciones
 
-// PANTALLA PROVISIONAL: sirve solo para comprobar que el nuevo modelo y el ViewModel funcionan.
 
+// PANTALLA DE INICIO.
 class MainActivity : ComponentActivity() {
 
     private val viewModel: GastroViewModel by viewModels()
@@ -29,9 +35,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Notificaciones.crearCanal(this)
         setContent {
             GastroVoteTheme {
-                PantallaProvisional(viewModel)
+                PantallaInicio(
+                    viewModel = viewModel,
+                    onVerRuta = {},
+                    onAjustes = {}
+                )
             }
         }
     }
@@ -43,24 +54,97 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PantallaProvisional(viewModel: GastroViewModel) {
+fun PantallaInicio(
+    viewModel: GastroViewModel,
+    onVerRuta: () -> Unit,
+    onAjustes: () -> Unit
+) {
+    val context = LocalContext.current
+    var menuAbierto by remember { mutableStateOf(false) }
+    var mostrarAcercaDe by rememberSaveable { mutableStateOf(false) }
+    val textoCompartir = stringResource(R.string.e2_compartir_app)
+
     Scaffold(
-        topBar = { BarraSuperiorComponent(stringResource(R.string.app_name)) }
+        topBar = {
+            BarraSuperiorComponent(
+                titulo = stringResource(R.string.app_name),
+                acciones = {
+                    IconButton(onClick = { menuAbierto = true }) {
+                        Icon(Icons.Default.MoreVert, stringResource(R.string.e2_menu))
+                    }
+                    DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e2_ajustes)) },
+                            onClick = { menuAbierto = false; onAjustes() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e2_acerca_de)) },
+                            onClick = { menuAbierto = false; mostrarAcercaDe = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e2_compartir_gastrovote)) },
+                            onClick = { menuAbierto = false; IntentsExternos.compartir(context, textoCompartir) }
+                        )
+                    }
+                }
+            )
+        }
     ) { margen ->
         Column(
             modifier = Modifier.fillMaxSize().padding(margen).verticalScroll(rememberScrollState())
         ) {
             CabeceraComponent()
-            ProgresoRutaComponent(viewModel.progreso, viewModel.bares.size, Modifier.padding(16.dp))
-            Text(stringResource(viewModel.conexion.mensaje), modifier = Modifier.padding(horizontal = 16.dp))
-            viewModel.bares.forEach { bar ->
-                FilaBarComponent(
-                    bar = bar,
-                    esFavorito = bar.id in viewModel.favoritos,
-                    reseniado = bar.id in viewModel.resenas,
-                    onClick = { }
+
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val nombre = viewModel.nombreUsuario.trim()
+                Text(
+                    text = if (nombre.isEmpty()) stringResource(R.string.e2_saludo_sin_nombre)
+                    else stringResource(R.string.e2_saludo, nombre),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
                 )
+                Text(stringResource(R.string.titulo_ruta), style = MaterialTheme.typography.titleMedium)
+
+                ProgresoRutaComponent(viewModel.progreso, viewModel.bares.size)
+
+                Text(stringResource(viewModel.conexion.mensaje))
+
+                Button(
+                    onClick = onVerRuta,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = RojoGastro)
+                ) {
+                    Text(stringResource(R.string.e2_ver_ruta), color = Color.White)
+                }
             }
         }
     }
+
+    if (mostrarAcercaDe) {
+        DialogoAcercaDe(onCerrar = { mostrarAcercaDe = false })
+    }
+}
+
+@Composable
+fun DialogoAcercaDe(onCerrar: () -> Unit) {
+    val context = LocalContext.current
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+
+    AlertDialog(
+        onDismissRequest = onCerrar,
+        title = { Text(stringResource(R.string.app_name)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.e2_version, version))
+                Text(stringResource(R.string.e2_autor, stringResource(R.string.e2_nombre_autor)))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onCerrar) { Text(stringResource(R.string.e2_cerrar)) }
+        }
+    )
 }
