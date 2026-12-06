@@ -47,6 +47,7 @@
             android:name=".ResenaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".AjustesActivity" android:exported="false" />
     </application>
 
 </manifest>

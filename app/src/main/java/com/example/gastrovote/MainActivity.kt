@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                 PantallaInicio(
                     viewModel = viewModel,
                     onVerRuta = {startActivity(Intent(this, RutaActivity::class.java))},
-                    onAjustes = {}
+                    onAjustes = {startActivity(Intent(this, AjustesActivity::class.java))}
                 )
             }
         }
