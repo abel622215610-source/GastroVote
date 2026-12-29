@@ -124,4 +124,13 @@
         <item>Lomo adobado con queso de cabra</item>
         <item>Hoja de limón con masa frita y azúcar</item>
     </string-array>
+    <!-- Entrega 3 -->
+    <string name="e3_logro_primer_bocado_nombre">Primer bocado</string>
+    <string name="e3_logro_primer_bocado_desc">1 reseña publicada</string>
+    <string name="e3_logro_critico_nombre">Crítico gastronómico</string>
+    <string name="e3_logro_critico_desc">Reseñas en 3 bares</string>
+    <string name="e3_logro_corazon_nombre">Corazón tapero</string>
+    <string name="e3_logro_corazon_desc">3 bares favoritos</string>
+    <string name="e3_logro_ruta_nombre">Ruta completada</string>
+    <string name="e3_logro_ruta_desc">Reseñas en los 8 bares</string>
 </resources>

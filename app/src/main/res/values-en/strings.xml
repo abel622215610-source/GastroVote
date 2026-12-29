@@ -125,4 +125,14 @@
         <item>Cured pork loin with goat cheese</item>
         <item>Lemon leaf with fried batter and sugar</item>
     </string-array>
+
+    <!-- Entrega 3 -->
+    <string name="e3_logro_primer_bocado_nombre">First bite</string>
+    <string name="e3_logro_primer_bocado_desc">1 review published</string>
+    <string name="e3_logro_critico_nombre">Food critic</string>
+    <string name="e3_logro_critico_desc">Reviews in 3 bars</string>
+    <string name="e3_logro_corazon_nombre">Tapas lover</string>
+    <string name="e3_logro_corazon_desc">3 favorite bars</string>
+    <string name="e3_logro_ruta_nombre">Route completed</string>
+    <string name="e3_logro_ruta_desc">Reviews in all 8 bars</string>
 </resources>
