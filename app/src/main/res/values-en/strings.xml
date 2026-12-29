@@ -135,4 +135,8 @@
     <string name="e3_logro_corazon_desc">3 favorite bars</string>
     <string name="e3_logro_ruta_nombre">Route completed</string>
     <string name="e3_logro_ruta_desc">Reviews in all 8 bars</string>
+    <plurals name="e3_notif_recordatorio">
+        <item quantity="one">You have %1$d bar left on the route. Keep going!</item>
+        <item quantity="other">You have %1$d bars left on the route. Keep going!</item>
+    </plurals>
 </resources>

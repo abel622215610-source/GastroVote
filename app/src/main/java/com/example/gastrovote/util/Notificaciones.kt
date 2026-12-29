@@ -17,6 +17,7 @@ object Notificaciones {
     private const val CANAL_ID = "canal_resenas"
     private const val ID_RESENA = 1
     private const val ID_RUTA = 2
+    private const val ID_RECORDATORIO = 3
 
     fun crearCanal(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -40,6 +41,11 @@ object Notificaciones {
 
     fun rutaCompletada(context: Context) {
         mostrar(context, ID_RUTA, context.getString(R.string.e2_notif_ruta))
+    }
+
+    fun recordatorio(context: Context, baresQueFaltan: Int) {
+        val texto = context.resources.getQuantityString(R.plurals.e3_notif_recordatorio, baresQueFaltan, baresQueFaltan)
+        mostrar(context, ID_RECORDATORIO, texto)
     }
 
     @SuppressLint("MissingPermission") // se comprueba con faltaPermiso()

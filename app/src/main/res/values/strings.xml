@@ -133,4 +133,8 @@
     <string name="e3_logro_corazon_desc">3 bares favoritos</string>
     <string name="e3_logro_ruta_nombre">Ruta completada</string>
     <string name="e3_logro_ruta_desc">Reseñas en los 8 bares</string>
+    <plurals name="e3_notif_recordatorio">
+        <item quantity="one">Te queda %1$d bar de la ruta. ¡Ánimo!</item>
+        <item quantity="other">Te quedan %1$d bares de la ruta. ¡Ánimo!</item>
+    </plurals>
 </resources>
