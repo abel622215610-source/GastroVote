@@ -48,6 +48,8 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AjustesActivity" android:exported="false" />
+        <activity android:name=".MisResenasActivity" android:exported="false" />
+        <activity android:name=".FavoritosActivity" android:exported="false" />
     </application>
 
 </manifest>

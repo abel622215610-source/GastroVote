@@ -148,4 +148,14 @@
     <string name="e3_logro_aviso_titulo">¡Logro desbloqueado!</string>
     <string name="e3_tus_resenas">TUS RESEÑAS</string>
     <string name="e3_titulo_editar_resena">Editar reseña</string>
+    <string name="e3_mis_resenas">Mis reseñas</string>
+    <string name="e3_filtrar_por_bar">Filtrar por bar</string>
+    <string name="e3_todos_los_bares">Todos los bares</string>
+    <string name="e3_sin_resenas">Todavía no hay reseñas</string>
+    <string name="e3_borrar_titulo">¿Borrar la reseña?</string>
+    <string name="e3_borrar_mensaje">Esta acción no se puede deshacer.</string>
+    <string name="e3_borrar_si">Borrar</string>
+    <string name="e3_resena_borrada">Reseña borrada</string>
+    <string name="e3_favoritos">Favoritos</string>
+    <string name="e3_sin_favoritos">Aún no tienes bares favoritos</string>
 </resources>

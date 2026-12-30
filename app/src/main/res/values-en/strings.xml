@@ -150,4 +150,14 @@
     <string name="e3_logro_aviso_titulo">Achievement unlocked!</string>
     <string name="e3_tus_resenas">YOUR REVIEWS</string>
     <string name="e3_titulo_editar_resena">Edit review</string>
+    <string name="e3_mis_resenas">My reviews</string>
+    <string name="e3_filtrar_por_bar">Filter by bar</string>
+    <string name="e3_todos_los_bares">All bars</string>
+    <string name="e3_sin_resenas">There are no reviews yet</string>
+    <string name="e3_borrar_titulo">Delete the review?</string>
+    <string name="e3_borrar_mensaje">This cannot be undone.</string>
+    <string name="e3_borrar_si">Delete</string>
+    <string name="e3_resena_borrada">Review deleted</string>
+    <string name="e3_favoritos">Favorites</string>
+    <string name="e3_sin_favoritos">You have no favorite bars yet</string>
 </resources>

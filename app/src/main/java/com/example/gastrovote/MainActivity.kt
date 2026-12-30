@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
                 PantallaInicio(
                     viewModel = viewModel,
                     onVerRuta = {startActivity(Intent(this, RutaActivity::class.java))},
+                    onMisResenas = {startActivity(Intent(this, MisResenasActivity::class.java))},
+                    onFavoritos = {startActivity(Intent(this, FavoritosActivity::class.java))},
                     onAjustes = {startActivity(Intent(this, AjustesActivity::class.java))}
                 )
             }
@@ -57,6 +59,8 @@ class MainActivity : ComponentActivity() {
 fun PantallaInicio(
     viewModel: GastroViewModel,
     onVerRuta: () -> Unit,
+    onMisResenas: () -> Unit,
+    onFavoritos: () -> Unit,
     onAjustes: () -> Unit
 ) {
     val context = LocalContext.current
@@ -75,6 +79,14 @@ fun PantallaInicio(
                         Icon(Icons.Default.MoreVert, stringResource(R.string.e2_menu))
                     }
                     DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e3_mis_resenas)) },
+                            onClick = { menuAbierto = false; onMisResenas() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e3_favoritos)) },
+                            onClick = { menuAbierto = false; onFavoritos() }
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.e2_ajustes)) },
                             onClick = { menuAbierto = false; onAjustes() }
