@@ -139,4 +139,13 @@
         <item quantity="one">You have %1$d bar left on the route. Keep going!</item>
         <item quantity="other">You have %1$d bars left on the route. Keep going!</item>
     </plurals>
+    <string name="e3_sin_valorar">Not rated</string>
+    <string name="e3_media">%1$.1f</string>
+    <string name="e3_tapa_precio">%1$s · %2$.2f €</string>
+    <string name="e3_tamano_precio">%1$s · %2$.2f €</string>
+    <string name="e3_comentario_comillas">«%1$s»</string>
+    <string name="e3_editar">Edit</string>
+    <string name="e3_borrar">Delete</string>
+    <string name="e3_logro_pendiente">Pending</string>
+    <string name="e3_logro_aviso_titulo">Achievement unlocked!</string>
 </resources>

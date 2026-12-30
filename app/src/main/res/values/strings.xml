@@ -137,4 +137,13 @@
         <item quantity="one">Te queda %1$d bar de la ruta. ¡Ánimo!</item>
         <item quantity="other">Te quedan %1$d bares de la ruta. ¡Ánimo!</item>
     </plurals>
+    <string name="e3_sin_valorar">Sin valorar</string>
+    <string name="e3_media">%1$.1f</string>
+    <string name="e3_tapa_precio">%1$s · %2$.2f €</string>
+    <string name="e3_tamano_precio">%1$s · %2$.2f €</string>
+    <string name="e3_comentario_comillas">«%1$s»</string>
+    <string name="e3_editar">Editar</string>
+    <string name="e3_borrar">Borrar</string>
+    <string name="e3_logro_pendiente">Pendiente</string>
+    <string name="e3_logro_aviso_titulo">¡Logro desbloqueado!</string>
 </resources>
