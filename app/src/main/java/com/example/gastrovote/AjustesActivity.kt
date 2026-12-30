@@ -23,6 +23,7 @@ import com.example.gastrovote.ui.components.BarraSuperiorComponent
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.ui.viewmodel.GastroViewModel
 import com.example.gastrovote.util.Notificaciones
+import com.example.gastrovote.util.Recordatorio
 
 class AjustesActivity : ComponentActivity() {
 
@@ -43,6 +44,7 @@ class AjustesActivity : ComponentActivity() {
 fun PantallaAjustes(viewModel: GastroViewModel, onAtras: () -> Unit) {
     val context = LocalContext.current
     val msgDenegado = stringResource(R.string.e2_permiso_denegado)
+    val msgLanzado = stringResource(R.string.e3_recordatorio_lanzado)
 
     val lanzadorPermiso = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -83,6 +85,17 @@ fun PantallaAjustes(viewModel: GastroViewModel, onAtras: () -> Unit) {
                         }
                     }
                 )
+            }
+
+            // Lanza el recordatorio una sola vez y ahora mismo, sin esperar un día
+            OutlinedButton(
+                onClick = {
+                    Recordatorio.probar(context)
+                    Toast.makeText(context, msgLanzado, Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.e3_probar_recordatorio))
             }
         }
     }

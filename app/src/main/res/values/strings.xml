@@ -158,4 +158,8 @@
     <string name="e3_resena_borrada">Reseña borrada</string>
     <string name="e3_favoritos">Favoritos</string>
     <string name="e3_sin_favoritos">Aún no tienes bares favoritos</string>
+    <string name="e3_mis_logros">Mis logros</string>
+    <string name="e3_logros_conseguidos">%1$d de %2$d conseguidos</string>
+    <string name="e3_probar_recordatorio">Probar recordatorio</string>
+    <string name="e3_recordatorio_lanzado">Recordatorio lanzado</string>
 </resources>

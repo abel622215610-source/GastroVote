@@ -25,6 +25,7 @@ import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.ui.viewmodel.GastroViewModel
 import com.example.gastrovote.util.IntentsExternos
 import com.example.gastrovote.util.Notificaciones
+import com.example.gastrovote.util.Recordatorio
 
 
 // PANTALLA DE INICIO.
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Notificaciones.crearCanal(this)
+        Recordatorio.programar(this)
         setContent {
             GastroVoteTheme {
                 PantallaInicio(
@@ -43,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     onVerRuta = {startActivity(Intent(this, RutaActivity::class.java))},
                     onMisResenas = {startActivity(Intent(this, MisResenasActivity::class.java))},
                     onFavoritos = {startActivity(Intent(this, FavoritosActivity::class.java))},
+                    onLogros = {startActivity(Intent(this, LogrosActivity::class.java))},
                     onAjustes = {startActivity(Intent(this, AjustesActivity::class.java))}
                 )
             }
@@ -61,6 +64,7 @@ fun PantallaInicio(
     onVerRuta: () -> Unit,
     onMisResenas: () -> Unit,
     onFavoritos: () -> Unit,
+    onLogros: () -> Unit,
     onAjustes: () -> Unit
 ) {
     val context = LocalContext.current
@@ -86,6 +90,10 @@ fun PantallaInicio(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.e3_favoritos)) },
                             onClick = { menuAbierto = false; onFavoritos() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.e3_mis_logros)) },
+                            onClick = { menuAbierto = false; onLogros() }
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.e2_ajustes)) },

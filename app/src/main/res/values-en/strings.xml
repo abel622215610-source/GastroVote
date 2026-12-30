@@ -160,4 +160,8 @@
     <string name="e3_resena_borrada">Review deleted</string>
     <string name="e3_favoritos">Favorites</string>
     <string name="e3_sin_favoritos">You have no favorite bars yet</string>
+    <string name="e3_mis_logros">My achievements</string>
+    <string name="e3_logros_conseguidos">%1$d of %2$d unlocked</string>
+    <string name="e3_probar_recordatorio">Test reminder</string>
+    <string name="e3_recordatorio_lanzado">Reminder launched</string>
 </resources>
