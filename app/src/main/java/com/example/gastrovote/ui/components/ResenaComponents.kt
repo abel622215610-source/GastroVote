@@ -1,5 +1,6 @@
 package com.example.gastrovote.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,16 @@ import com.example.gastrovote.data.db.Resena
 import com.example.gastrovote.model.BorradorResena
 import com.example.gastrovote.model.Tamano
 import com.example.gastrovote.util.formatearFecha
+
+// Texto de opinión según las estrellas (lo usan el formulario)
+@StringRes
+fun textoOpinion(estrellas: Int): Int = when (estrellas) {
+    1 -> R.string.op_mejorable
+    2 -> R.string.op_correcta
+    3 -> R.string.op_muy_buena
+    4, 5 -> R.string.op_espectacular
+    else -> R.string.op_sin_puntuar
+}
 
 // Las etiquetas se guardan como clave ("sin_gluten") y se traducen al mostrarlas
 @Composable

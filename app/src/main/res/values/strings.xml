@@ -146,4 +146,6 @@
     <string name="e3_borrar">Borrar</string>
     <string name="e3_logro_pendiente">Pendiente</string>
     <string name="e3_logro_aviso_titulo">¡Logro desbloqueado!</string>
+    <string name="e3_tus_resenas">TUS RESEÑAS</string>
+    <string name="e3_titulo_editar_resena">Editar reseña</string>
 </resources>

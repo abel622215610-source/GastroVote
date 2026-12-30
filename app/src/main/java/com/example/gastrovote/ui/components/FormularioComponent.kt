@@ -15,15 +15,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.R
-import com.example.gastrovote.model.Resena
+import com.example.gastrovote.model.BorradorResena
 import com.example.gastrovote.model.Tamano
 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FormularioComponent(
-    resena: Resena,
-    onResenaChange: (Resena) -> Unit,
+    resena: BorradorResena,
+    onResenaChange: (BorradorResena) -> Unit,
     esActualizacion: Boolean,
     onLimpiarClick: () -> Unit,
     onPublicarClick: () -> Unit,

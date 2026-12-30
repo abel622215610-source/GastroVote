@@ -14,40 +14,41 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.gastrovote.model.Bar
-import com.example.gastrovote.model.Resena
+import com.example.gastrovote.data.ResultadoResena
 import com.example.gastrovote.ui.components.*
 import com.example.gastrovote.ui.theme.GastroVoteTheme
-import com.example.gastrovote.ui.viewmodel.GastroViewModel
 import com.example.gastrovote.ui.viewmodel.ResenaViewModel
 import com.example.gastrovote.util.Claves
 
 class ResenaActivity : ComponentActivity() {
 
-    private val gastroViewModel: GastroViewModel by viewModels()
-    private val resenaViewModel: ResenaViewModel by viewModels()
+    private val viewModel: ResenaViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val bar = gastroViewModel.bares.getOrNull(intent.getIntExtra(Claves.EXTRA_POSICION_BAR, -1))
-        if (bar == null) {
+        val idBar = intent.getIntExtra(Claves.EXTRA_ID_BAR, 0)
+        val idResena = intent.getLongExtra(Claves.EXTRA_ID_RESENA, 0L)
+        if (idBar == 0 && idResena == 0L) {
             finish()
             return
         }
-        resenaViewModel.iniciar(Resena.desdeJson(intent.getStringExtra(Claves.EXTRA_RESENA)))
+        viewModel.iniciar(idBar, idResena)
 
         setContent {
             GastroVoteTheme {
                 PantallaResena(
-                    bar = bar,
-                    viewModel = resenaViewModel,
+                    viewModel = viewModel,
                     onPublicar = { publicar() },
+                    onTerminada = { terminar(it) },
                     onSalir = { finish() }
                 )
             }
@@ -55,28 +56,38 @@ class ResenaActivity : ComponentActivity() {
     }
 
     private fun publicar() {
-        val resena = resenaViewModel.resena
-        if (resena.estrellas == 0) {
+        if (viewModel.borrador.estrellas == 0) {
             Toast.makeText(this, R.string.toast_error_estrellas, Toast.LENGTH_SHORT).show()
             return
         }
-        val datos = Intent().putExtra(Claves.EXTRA_RESENA, resena.aJson())
-        setResult(Activity.RESULT_OK, datos)
+        viewModel.publicar()   // se guarda en la base de datos, en segundo plano
+    }
 
-        val mensaje = if (resenaViewModel.esActualizacion) R.string.toast_resena_actualizada
+    private fun terminar(resultado: ResultadoResena) {
+        val mensaje = if (viewModel.esActualizacion) R.string.toast_resena_actualizada
         else R.string.toast_resena_publicada
         Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+
+        val datos = Intent()
+            .putExtra(Claves.EXTRA_PROGRESO, resultado.progreso)
+            .putExtra(Claves.EXTRA_TOTAL_BARES, resultado.total)
+            .putExtra(Claves.EXTRA_RUTA_COMPLETADA, resultado.rutaCompletada)
+        setResult(Activity.RESULT_OK, datos)
         finish()
     }
 }
 
 @Composable
 fun PantallaResena(
-    bar: Bar,
     viewModel: ResenaViewModel,
     onPublicar: () -> Unit,
+    onTerminada: (ResultadoResena) -> Unit,
     onSalir: () -> Unit
 ) {
+    val bar = viewModel.bar
+    val resultado = viewModel.resultado
+    val logros by viewModel.logrosNuevos.collectAsState()
+
     val intentarSalir: () -> Unit = {
         if (viewModel.hayCambios) {
             viewModel.mostrarDialogoDescartar = true
@@ -87,34 +98,46 @@ fun PantallaResena(
     // Botón "atrás" del sistema
     BackHandler { intentarSalir() }
 
+    // Cuando la reseña se ha guardado: si hay logros que anunciar, se espera a que
+    // el usuario cierre el diálogo antes de volver a la ficha
+    LaunchedEffect(resultado, logros.isEmpty()) {
+        if (resultado != null && logros.isEmpty()) onTerminada(resultado)
+    }
+    LaunchedEffect(viewModel.noEncontrado) {
+        if (viewModel.noEncontrado) onSalir()
+    }
+
+    val titulo = if (viewModel.esActualizacion) R.string.e3_titulo_editar_resena
+    else R.string.e2_titulo_nueva_resena
+
     Scaffold(
-        topBar = {
-            BarraSuperiorComponent(stringResource(R.string.e2_titulo_nueva_resena), onAtrasClick = intentarSalir)
-        }
+        topBar = { BarraSuperiorComponent(stringResource(titulo), onAtrasClick = intentarSalir) }
     ) { margen ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(margen)
-                .consumeWindowInsets(margen)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
-            Text(
-                "${bar.nombreTapa} · ${bar.nombreBar}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            FormularioComponent(
-                resena = viewModel.resena,
-                onResenaChange = { viewModel.cambiar(it) },
-                esActualizacion = viewModel.esActualizacion,
-                onLimpiarClick = { viewModel.mostrarDialogoLimpiar = true },
-                onPublicarClick = onPublicar
-            )
+        if (bar != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(margen)
+                    .consumeWindowInsets(margen)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
+                Text(
+                    "${bar.tapa} · ${bar.nombre}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                FormularioComponent(
+                    resena = viewModel.borrador,
+                    onResenaChange = { viewModel.cambiar(it) },
+                    esActualizacion = viewModel.esActualizacion,
+                    onLimpiarClick = { viewModel.mostrarDialogoLimpiar = true },
+                    onPublicarClick = onPublicar
+                )
+            }
         }
     }
 
@@ -137,4 +160,5 @@ fun PantallaResena(
             onCancelar = { viewModel.mostrarDialogoDescartar = false }
         )
     }
+    AvisoLogrosComponent(logros, onCerrar = { viewModel.cerrarAvisoLogro() })
 }

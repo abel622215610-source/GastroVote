@@ -63,6 +63,8 @@ fun PantallaInicio(
     var menuAbierto by remember { mutableStateOf(false) }
     var mostrarAcercaDe by rememberSaveable { mutableStateOf(false) }
     val textoCompartir = stringResource(R.string.e2_compartir_app)
+    val progreso by viewModel.progreso.collectAsState()
+    val totalBares by viewModel.totalBares.collectAsState()
 
     Scaffold(
         topBar = {
@@ -109,7 +111,7 @@ fun PantallaInicio(
                 )
                 Text(stringResource(R.string.titulo_ruta), style = MaterialTheme.typography.titleMedium)
 
-                ProgresoRutaComponent(viewModel.progreso, viewModel.bares.size)
+                ProgresoRutaComponent(progreso, totalBares)
 
                 Text(stringResource(viewModel.conexion.mensaje))
 

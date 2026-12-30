@@ -15,17 +15,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.gastrovote.model.Bar
-import com.example.gastrovote.model.Resena
+import com.example.gastrovote.data.Preferencias
 import com.example.gastrovote.ui.components.*
 import com.example.gastrovote.ui.theme.GastroVoteTheme
-import com.example.gastrovote.ui.viewmodel.GastroViewModel
+import com.example.gastrovote.ui.viewmodel.AvisoPublicacion
+import com.example.gastrovote.ui.viewmodel.DetalleBarViewModel
 import com.example.gastrovote.util.Claves
 import com.example.gastrovote.util.IntentsExternos
 import com.example.gastrovote.util.Notificaciones
@@ -33,19 +35,20 @@ import com.example.gastrovote.util.TipoConexion
 
 class DetalleBarActivity : ComponentActivity() {
 
-    private val viewModel: GastroViewModel by viewModels()
-    private var posicion = -1
+    private val viewModel: DetalleBarViewModel by viewModels()
 
     private val lanzadorResena = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado ->
         if (resultado.resultCode == Activity.RESULT_OK) {
-            val resena = Resena.desdeJson(resultado.data?.getStringExtra(Claves.EXTRA_RESENA))
-            val bar = viewModel.bares.getOrNull(posicion)
-            if (resena != null && bar != null) {
-                viewModel.guardarResena(bar.id, resena)
-                avisarPublicacion()
-            }
+            val datos = resultado.data
+            viewModel.avisoPendiente = AvisoPublicacion(
+                progreso = datos?.getIntExtra(Claves.EXTRA_PROGRESO, 0) ?: 0,
+                total = datos?.getIntExtra(Claves.EXTRA_TOTAL_BARES, 0) ?: 0,
+                rutaCompletada = datos?.getBooleanExtra(Claves.EXTRA_RUTA_COMPLETADA, false)
+                    ?: false
+            )
+            avisarPublicacion()
         }
     }
 
@@ -63,20 +66,19 @@ class DetalleBarActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        posicion = intent.getIntExtra(Claves.EXTRA_POSICION_BAR, -1)
-        val bar = viewModel.bares.getOrNull(posicion)
-        if (bar == null) {      // extra ausente o incorrecto
+        val idBar = intent.getIntExtra(Claves.EXTRA_ID_BAR, 0)
+        if (idBar == 0) {
             finish()
             return
         }
+        viewModel.cargarBar(idBar)
 
         setContent {
             GastroVoteTheme {
                 PantallaDetalle(
-                    bar = bar,
                     viewModel = viewModel,
                     onAtras = { finish() },
-                    onEscribirResena = { abrirResena(bar) }
+                    onEscribirResena = { abrirResena(idBar) }
                 )
             }
         }
@@ -84,19 +86,20 @@ class DetalleBarActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.recargar()
+        viewModel.actualizarConexion()
     }
 
-    private fun abrirResena(bar: Bar) {
+    private fun abrirResena(idBar: Int) {
         val intent = Intent(this, ResenaActivity::class.java)
-        intent.putExtra(Claves.EXTRA_POSICION_BAR, posicion)
-        // Si ya hay reseña se envía para poder modificarla
-        viewModel.resenas[bar.id]?.let { intent.putExtra(Claves.EXTRA_RESENA, it.aJson()) }
+        intent.putExtra(Claves.EXTRA_ID_BAR, idBar)
         lanzadorResena.launch(intent)
     }
 
     private fun avisarPublicacion() {
-        if (!viewModel.notificacionesActivas) return
+        if (!Preferencias(this).notificacionesActivas) {
+            viewModel.avisoPendiente = null
+            return
+        }
         if (Notificaciones.faltaPermiso(this)) {
             lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -105,10 +108,11 @@ class DetalleBarActivity : ComponentActivity() {
     }
 
     private fun enviarNotificaciones() {
-        Notificaciones.resenaPublicada(this, viewModel.progreso, viewModel.bares.size)
-        if (viewModel.rutaRecienCompletada) {
+        val aviso = viewModel.avisoPendiente ?: return
+        viewModel.avisoPendiente = null
+        Notificaciones.resenaPublicada(this, aviso.progreso, aviso.total)
+        if (aviso.rutaCompletada) {
             Notificaciones.rutaCompletada(this)
-            viewModel.rutaRecienCompletada = false
         }
     }
 
@@ -116,69 +120,80 @@ class DetalleBarActivity : ComponentActivity() {
 
 @Composable
 fun PantallaDetalle(
-    bar: Bar,
-    viewModel: GastroViewModel,
+    viewModel: DetalleBarViewModel,
     onAtras: () -> Unit,
     onEscribirResena: () -> Unit
 ) {
     val context = LocalContext.current
+    val barConResenas by viewModel.barConResenas.collectAsState()
+    val media by viewModel.media.collectAsState()
+    val logros by viewModel.logrosNuevos.collectAsState()
+
     val msgAnadido = stringResource(R.string.toast_favorito_anadido)
     val msgQuitado = stringResource(R.string.toast_favorito_quitado)
-    val textoCompartir = stringResource(R.string.e2_compartir_tapa, bar.nombreTapa, bar.nombreBar)
-    val resena = viewModel.resenas[bar.id]
+    val bar = barConResenas?.bar
+    val resenas = barConResenas?.resenas.orEmpty().sortedByDescending { it.fecha }
     val hayConexion = viewModel.conexion != TipoConexion.SIN_CONEXION
 
     Scaffold(
-        topBar = { BarraSuperiorComponent(bar.nombreBar, onAtrasClick = onAtras) }
+        topBar = { BarraSuperiorComponent(bar?.nombre.orEmpty(), onAtrasClick = onAtras) }
     ) { margen ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(margen)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            FichaBarComponent(
-                bar = bar,
-                esFavorito = bar.id in viewModel.favoritos,
-                onFavoritoClick = {
-                    val anadido = viewModel.alternarFavorito(bar.id)
-                    val mensaje = if (anadido) msgAnadido else msgQuitado
-                    Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
-                }
-            )
+        if (bar != null) {
+            val textoCompartir = stringResource(R.string.e2_compartir_tapa, bar.tapa, bar.nombre)
 
-            Text("${bar.direccion} · ${bar.telefono}")
-            Text(stringResource(viewModel.conexion.mensaje), style = MaterialTheme.typography.bodySmall)
-
-            BotonesAccionComponent(
-                webDisponible = hayConexion,
-                onLlamar = { IntentsExternos.llamar(context, bar.telefono) },
-                onWeb = { IntentsExternos.abrirWeb(context, bar.web) },
-                onComoLlegar = { IntentsExternos.comoLlegar(context, bar.direccion) },
-                onCompartir = { IntentsExternos.compartir(context, textoCompartir) }
-            )
-
-            Text(
-                stringResource(R.string.etiqueta_tu_resena),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            if (resena != null) {
-                ResumenResenaComponent(bar, resena)
-            } else {
-                Text(stringResource(R.string.e2_sin_resena))
-            }
-
-            Button(
-                onClick = onEscribirResena,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = RojoGastro)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(margen)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(stringResource(R.string.e2_escribir_resena), color = Color.White)
+                FichaBarComponent(
+                    bar = bar,
+                    media = media,
+                    onFavoritoClick = {
+                        viewModel.cambiarFavorito(bar)
+                        val mensaje = if (!bar.favorito) msgAnadido else msgQuitado
+                        Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
+                    }
+                )
+
+                Text("${bar.direccion} · ${bar.telefono}")
+                Text(
+                    stringResource(viewModel.conexion.mensaje),
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                BotonesAccionComponent(
+                    webDisponible = hayConexion,
+                    onLlamar = { IntentsExternos.llamar(context, bar.telefono) },
+                    onWeb = { IntentsExternos.abrirWeb(context, bar.web) },
+                    onComoLlegar = { IntentsExternos.comoLlegar(context, bar.direccion) },
+                    onCompartir = { IntentsExternos.compartir(context, textoCompartir) }
+                )
+
+                Text(
+                    stringResource(R.string.e3_tus_resenas),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (resenas.isEmpty()) {
+                    Text(stringResource(R.string.e2_sin_resena))
+                } else {
+                    resenas.forEach { resena -> TarjetaResenaComponent(resena) }
+                }
+
+                Button(
+                    onClick = onEscribirResena,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = RojoGastro)
+                ) {
+                    Text(stringResource(R.string.e2_escribir_resena), color = Color.White)
+                }
             }
         }
     }
+    AvisoLogrosComponent(logros, onCerrar = { viewModel.cerrarAvisoLogro() })
 }

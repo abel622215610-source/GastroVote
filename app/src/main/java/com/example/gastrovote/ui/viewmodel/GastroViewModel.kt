@@ -5,48 +5,49 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
-import com.example.gastrovote.data.CatalogoBares
+import androidx.lifecycle.viewModelScope
+import com.example.gastrovote.data.GastroVoteRepositorio
 import com.example.gastrovote.data.Preferencias
-import com.example.gastrovote.model.Bar
-import com.example.gastrovote.model.Resena
+import com.example.gastrovote.data.db.BarResumen
+import com.example.gastrovote.data.db.Logro
 import com.example.gastrovote.util.TipoConexion
 import com.example.gastrovote.util.comprobarConexion
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class GastroViewModel (application: Application) : AndroidViewModel(application) {
 
     private val preferencias = Preferencias(application)
+    private val repositorio = GastroVoteRepositorio(application)
 
-    val bares: List<Bar> = CatalogoBares.cargar(application.resources)
+    // --- DATOS DE ROOM ---
+    // Son StateFlow: la pantalla los recoge con collectAsState() y se recompone sola
+    // cada vez que cambian las tablas
+    val bares: StateFlow<List<BarResumen>> = repositorio.bares.comoEstado(emptyList())
+    val favoritos: StateFlow<List<BarResumen>> = repositorio.favoritos.comoEstado(emptyList())
+    val logros: StateFlow<List<Logro>> = repositorio.logros.comoEstado(emptyList())
+    val progreso: StateFlow<Int> = repositorio.progreso.comoEstado(0)
+    val totalBares: StateFlow<Int> = repositorio.totalBares.comoEstado(0)
 
+    // --- AJUSTES (SharedPreferences) Y CONEXIÓN ---
     var nombreUsuario by mutableStateOf("")
         private set
     var notificacionesActivas by mutableStateOf(true)
         private set
-    var favoritos by mutableStateOf(emptySet<Int>())
-        private set
-    var resenas by mutableStateOf(emptyMap<Int, Resena>())   // id del bar -> reseña
-        private set
     var conexion by mutableStateOf(TipoConexion.SIN_CONEXION)
         private set
 
-    // Se activa al reseñar el último bar, hasta que se lanza la notificación
-    var rutaRecienCompletada = false
-
-    // Número de bares reseñados (para la barra de progreso)
-    val progreso: Int
-        get() = resenas.size
-
     init {
         recargar()
+        viewModelScope.launch {repositorio.inicializarDatos()}
     }
 
     fun recargar() {
         nombreUsuario = preferencias.nombreUsuario
         notificacionesActivas = preferencias.notificacionesActivas
-        favoritos = preferencias.favoritos
-        resenas = bares.mapNotNull { bar ->
-            preferencias.leerResena(bar.id)?.let { bar.id to it }
-        }.toMap()
         conexion = comprobarConexion(getApplication<Application>())
     }
 
@@ -60,18 +61,7 @@ class GastroViewModel (application: Application) : AndroidViewModel(application)
         preferencias.notificacionesActivas = activas
     }
 
-    // Devuelve true si el bar queda marcado como favorito
-    fun alternarFavorito(idBar: Int): Boolean {
-        val esFavorito = idBar !in favoritos
-        favoritos = if (esFavorito) favoritos + idBar else favoritos - idBar
-        preferencias.favoritos = favoritos
-        return esFavorito
-    }
-
-    fun guardarResena(idBar: Int, resena: Resena) {
-        val esNueva = idBar !in resenas
-        preferencias.guardarResena(idBar, resena)
-        resenas = resenas + (idBar to resena)
-        rutaRecienCompletada = esNueva && progreso == bares.size
-    }
+    // Convierte un Flow en StateFlow. WhileSubscribed: solo consulta mientras haya una pantalla mirando
+    private fun <T> Flow<T>.comoEstado(inicial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), inicial)
 }

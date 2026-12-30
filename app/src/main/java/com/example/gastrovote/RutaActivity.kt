@@ -2,20 +2,26 @@ package com.example.gastrovote
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.ui.components.BarraSuperiorComponent
-import com.example.gastrovote.ui.components.FilaBarComponent
+import com.example.gastrovote.ui.components.ProgresoRutaComponent
+import com.example.gastrovote.ui.components.TarjetaBarComponent
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.ui.viewmodel.GastroViewModel
 import com.example.gastrovote.util.Claves
@@ -29,41 +35,54 @@ class RutaActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GastroVoteTheme {
-                Scaffold(
-                    topBar = {
-                        BarraSuperiorComponent(stringResource(R.string.e2_titulo_la_ruta), onAtrasClick = { finish() })
-                    }
-                ) { margen ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(margen)
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = 8.dp)
-                    ) {
-                        viewModel.bares.forEachIndexed { posicion, bar ->
-                            FilaBarComponent(
-                                bar = bar,
-                                esFavorito = bar.id in viewModel.favoritos,
-                                reseniado = bar.id in viewModel.resenas,
-                                onClick = { abrirFicha(posicion) }
-                            )
-                        }
-                    }
-                }
+                PantallaRuta(
+                    viewModel = viewModel,
+                    onAtras = { finish() },
+                    onBarClick = { idBar -> abrirFicha(idBar) }
+                )
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.recargar()
-    }
-
-    // Intent explícito con la posición del bar como extra
-    private fun abrirFicha(posicion: Int) {
+    // Intent explícito con el id del bar como extra
+    private fun abrirFicha(idBar: Int) {
         val intent = Intent(this, DetalleBarActivity::class.java)
-        intent.putExtra(Claves.EXTRA_POSICION_BAR, posicion)
+        intent.putExtra(Claves.EXTRA_ID_BAR, idBar)
         startActivity(intent)
+    }
+}
+
+@Composable
+fun PantallaRuta(
+    viewModel: GastroViewModel,
+    onAtras: () -> Unit,
+    onBarClick: (Int) -> Unit
+) {
+    // La pantalla está suscrita a la base de datos: si cambia algo, se recompone sola
+    val bares by viewModel.bares.collectAsState()
+    val progreso by viewModel.progreso.collectAsState()
+
+    Scaffold(
+        topBar = { BarraSuperiorComponent(stringResource(R.string.e2_titulo_la_ruta), onAtrasClick = onAtras) }
+    ) { margen ->
+        Column(modifier = Modifier.fillMaxSize().padding(margen)) {
+            ProgresoRutaComponent(
+                progreso = progreso,
+                total = bares.size,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+            // LazyColumn solo dibuja las tarjetas que se ven. key = id para no confundirlas al cambiar
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                items(bares, key = { it.bar.id }) { resumen ->
+                    TarjetaBarComponent(
+                        resumen = resumen,
+                        onClick = { onBarClick(resumen.bar.id) }
+                    )
+                }
+            }
+        }
     }
 }

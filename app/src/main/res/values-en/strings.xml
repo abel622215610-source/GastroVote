@@ -148,4 +148,6 @@
     <string name="e3_borrar">Delete</string>
     <string name="e3_logro_pendiente">Pending</string>
     <string name="e3_logro_aviso_titulo">Achievement unlocked!</string>
+    <string name="e3_tus_resenas">YOUR REVIEWS</string>
+    <string name="e3_titulo_editar_resena">Edit review</string>
 </resources>

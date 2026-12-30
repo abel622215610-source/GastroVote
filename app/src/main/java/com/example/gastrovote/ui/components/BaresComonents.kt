@@ -18,7 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.R
-import com.example.gastrovote.model.Bar
+import com.example.gastrovote.data.db.Bar
+import com.example.gastrovote.data.db.BarResumen
 import kotlin.math.roundToInt
 
 // Banner del inicio
@@ -32,14 +33,43 @@ fun CabeceraComponent(modifier: Modifier = Modifier) {
    )
 }
 
-// FILA DE LA PANTALLA "LA RUTA"
+// Estrellas de la puntuación media y su valor. Si el bar no tiene reseñas, "Sin valorar"
 @Composable
-fun FilaBarComponent(
-    bar: Bar,
-    esFavorito: Boolean,
-    reseniado: Boolean,
+fun PuntuacionMediaComponent(media: Double?) {
+    if (media == null) {
+        Text(
+            text = stringResource(R.string.e3_sin_valorar),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
+    val estrellas = media.roundToInt()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        repeat(5) { index ->
+            Icon(
+                imageVector = if (index < estrellas) Icons.Default.Star else Icons.Default.StarBorder,
+                contentDescription = null,
+                tint = AmarilloEstrella,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = stringResource(R.string.e3_media, media),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+// TARJETA DE UN BAR. La usan la ruta y los favoritos
+@Composable
+fun TarjetaBarComponent(
+    resumen: BarResumen,
     onClick: () -> Unit
 ) {
+    val bar = resumen.bar
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
@@ -49,24 +79,31 @@ fun FilaBarComponent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(bar.nombreBar, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(bar.nombreTapa, style = MaterialTheme.typography.bodySmall)
+                Text(bar.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    text = stringResource(R.string.e3_tapa_precio, bar.tapa, bar.precio),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                PuntuacionMediaComponent(resumen.media)
             }
-            if (esFavorito) {
-                Icon(Icons.Default.Favorite, stringResource(R.string.e2_favorito), tint = RojoGastro)
-            }
-            if (reseniado) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(Icons.Default.Check, stringResource(R.string.e2_reseniado), tint = RojoGastro)
+            Column(horizontalAlignment = Alignment.End) {
+                if (bar.favorito) {
+                    Icon(Icons.Default.Favorite, stringResource(R.string.e2_favorito), tint = RojoGastro)
+                }
+                if (resumen.numResenas > 0) {
+                    Icon(Icons.Default.Check, stringResource(R.string.e2_reseniado), tint = RojoGastro)
+                }
             }
         }
     }
 }
+
 // FICHA DEL BAR (TARJETA)
 @Composable
 fun FichaBarComponent(
     bar: Bar,
-    esFavorito: Boolean,
+    media: Double?,
     onFavoritoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,62 +113,50 @@ fun FichaBarComponent(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
         )
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)
-        ) {
-            // Fila superior: Nombre de la Tapa y Botón de Favorito
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = bar.nombreTapa,
+                    text = bar.tapa,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
-
                 // Botón de favorito
                 IconButton(onClick = onFavoritoClick) {
                     Icon(
-                        imageVector = if (esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        imageVector = if (bar.favorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = stringResource(R.string.e2_favorito),
-                        tint = if (esFavorito) RojoGastro else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (bar.favorito) RojoGastro else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             // Descripción de la tapa
             Text(
-                text = bar.descripcionTapa,
+                text = bar.descripcion,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Fila inferior: Precio y Estrellas estáticas de valoración media
+            // Precio y puntuación media
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.e2_precio, bar.precioBase),
+                    text = stringResource(R.string.e2_precio, bar.precio),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                Row {val estrellas = bar.puntuacionMedia.roundToInt()
-                    repeat(5) { index ->
-                        Icon(
-                            imageVector = if (index < estrellas) Icons.Default.Star else Icons.Default.StarBorder,
-                            contentDescription = null,
-                            tint = AmarilloEstrella,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+                PuntuacionMediaComponent(media)
             }
         }
     }
